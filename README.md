@@ -265,7 +265,7 @@ Flavor has not had an independent security audit. Read the [security model](http
 | System-wide names | Experimental; Linux only; needs systemd-resolved; single-user machines only |
 | Windows 11 on x64 and ARM64 | Supported (beta); the installer is not code-signed yet |
 
-Flavor embeds version 1.90.9 of Tailscale's client library. Headscale supports a window of recent Tailscale client versions, so a much newer Headscale release may eventually need a newer Flavor. Flavor does not use or replace the official Tailscale client; running both at the same time has not been tested. The [tested environments](https://github.com/tame-gg/Flavor/wiki/Install#tested-environments) are listed in the install guide.
+Flavor embeds version 1.106.3 of Tailscale's client library. Headscale supports a window of recent Tailscale client versions, so a much newer Headscale release may eventually need a newer Flavor. Flavor does not use or replace the official Tailscale client; running both at the same time has not been tested. The [tested environments](https://github.com/tame-gg/Flavor/wiki/Install#tested-environments) are listed in the install guide.
 
 ## Roadmap
 

@@ -4,6 +4,10 @@ All notable changes to Flavor are listed here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+### Changed
+
+- Flavor embeds version 1.106.3 of Tailscale's client library, up from 1.90.9. It uses the hybrid post-quantum WireGuard handshake with peers that support it, and building Flavor now needs Go 1.27.4.
+
 ### Fixed
 
 - In the desktop app, when the window was shorter than the Overview page, the whole window scrolled instead of the page, cutting off the sidebar and the top of the page.

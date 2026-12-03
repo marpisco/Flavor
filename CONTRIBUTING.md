@@ -16,7 +16,7 @@ Flavor is a Go daemon (`flavord`), a Go CLI (`flavorctl`), a desktop app (Rust a
 
 You need Linux. Install:
 
-- Go 1.27.1 or newer
+- Go 1.27.4 or newer
 - Rust (stable) with Cargo
 - Node.js 24 or newer with npm
 - The desktop app's libraries with development headers. On Debian or Ubuntu: `libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev`. On Arch Linux: `webkit2gtk-4.1 libayatana-appindicator`.

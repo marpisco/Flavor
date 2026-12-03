@@ -323,18 +323,18 @@ func (p *Plane) tcp(r *tcp.ForwarderRequest) {
 	relay.Pipe(client, up)
 }
 
-func (p *Plane) udp(r *udp.ForwarderRequest) {
+func (p *Plane) udp(r *udp.ForwarderRequest) bool {
 	id := r.ID()
 	var wq waiter.Queue
 	ep, err := r.CreateEndpoint(&wq)
 	if err != nil {
-		return
+		return true
 	}
 	client := gonet.NewUDPConn(&wq, ep)
 	dst, _ := netip.AddrFromSlice(id.LocalAddress.AsSlice())
 	done, ok := p.track(client)
 	if !ok {
-		return
+		return true
 	}
 	go func() {
 		defer done()
@@ -352,6 +352,7 @@ func (p *Plane) udp(r *udp.ForwarderRequest) {
 		defer flow()
 		datagrams(client, up, udpIdle)
 	}()
+	return true
 }
 
 func datagrams(a, b net.Conn, idle time.Duration) {

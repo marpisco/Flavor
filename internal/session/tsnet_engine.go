@@ -196,7 +196,7 @@ func (e *tsnetEngine) Watch(ctx context.Context, emit func(EngineNotify)) error 
 	if e.lc == nil {
 		return fmt.Errorf("local client unavailable")
 	}
-	w, err := e.lc.WatchIPNBus(ctx, ipn.NotifyInitialState|ipn.NotifyInitialNetMap|ipn.NotifyNoPrivateKeys)
+	w, err := e.lc.WatchIPNBus(ctx, ipn.NotifyInitialState|ipn.NotifyInitialStatus|ipn.NotifyPeerChanges)
 	if err != nil {
 		return err
 	}
@@ -206,17 +206,11 @@ func (e *tsnetEngine) Watch(ctx context.Context, emit func(EngineNotify)) error 
 		if err != nil {
 			return err
 		}
-		if n.NetMap != nil {
-			dns := projectDNS(&n.NetMap.DNS)
-			var approved []netip.Prefix
-			if self := n.NetMap.SelfNode; self.Valid() {
-				approved = approvedRoutes(append(self.AllowedIPs().AsSlice(), self.PrimaryRoutes().AsSlice()...), self.Addresses().AsSlice())
-			}
-			e.mu.Lock()
-			e.dns, e.approved = dns, approved
-			e.mu.Unlock()
+		netMapChanged := n.InitialStatus != nil || n.SelfChange != nil || len(n.PeersChanged) > 0 || len(n.PeersRemoved) > 0
+		if netMapChanged {
+			e.refreshNetMap(ctx)
 		}
-		ev := EngineNotify{LoginFinished: n.LoginFinished != nil, NetMapChanged: n.NetMap != nil}
+		ev := EngineNotify{LoginFinished: n.LoginFinished != nil, NetMapChanged: netMapChanged}
 		if n.State != nil {
 			s := n.State.String()
 			ev.BackendState = &s
@@ -227,4 +221,30 @@ func (e *tsnetEngine) Watch(ctx context.Context, emit func(EngineNotify)) error 
 		}
 		emit(ev)
 	}
+}
+
+func (e *tsnetEngine) refreshNetMap(ctx context.Context) {
+	cfg, err := e.lc.DNSConfig(ctx)
+	if err != nil {
+		return
+	}
+	st, err := e.lc.StatusWithoutPeers(ctx)
+	if err != nil || st.Self == nil {
+		return
+	}
+	var allowed, addrs []netip.Prefix
+	if st.Self.AllowedIPs != nil {
+		allowed = append(allowed, st.Self.AllowedIPs.AsSlice()...)
+	}
+	if st.Self.PrimaryRoutes != nil {
+		allowed = append(allowed, st.Self.PrimaryRoutes.AsSlice()...)
+	}
+	for _, a := range st.Self.TailscaleIPs {
+		addrs = append(addrs, netip.PrefixFrom(a, a.BitLen()))
+	}
+	dns := projectDNS(cfg)
+	approved := approvedRoutes(allowed, addrs)
+	e.mu.Lock()
+	e.dns, e.approved = dns, approved
+	e.mu.Unlock()
 }
